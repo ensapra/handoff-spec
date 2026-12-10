@@ -26,7 +26,6 @@ What a launcher can't do through Handoff: read private folders, run code in the 
 A launcher treats the file as untrusted input: it ships with the game, so it can only describe that game. Launchers SHOULD:
 
 - run only `launch.program` from inside the build (no absolute paths, no `..`), never a shell;
-- keep save `paths` inside the placeholders' folders, and refuse paths that climb out with `..`;
 - ignore unknown fields.
 
 ## Desktop

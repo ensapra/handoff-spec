@@ -3,10 +3,22 @@
   "handoff": 1,
   "name": "Example GBA Emulator",
   "kind": "emulator",
+  "version": "1.0.0",
+  "homepage": "https://example.com/emulator",
   "systems": ["gb", "gbc", "gba"],
   "launch": {
-    "program": { "windows": "emu.exe", "linux": "emu", "macos": "Emu.app", "android": "com.example.emu" },
-    "rom_args": ["{rom}"]
+    "program": {
+      "windows": "emu.exe",
+      "linux": "emu",
+      "macos": "Emu.app",
+      "android": "com.example.emu"
+    },
+    "rom_args": ["{rom}"],
+    "options": {
+      "fullscreen": ["--fullscreen"],
+      "windowed": ["--windowed"],
+      "language": ["--lang", "{value}"]
+    }
   },
   "files": [
     {
@@ -17,15 +29,14 @@
       "optional": true,
       "extensions": ["bin"],
       "sha256": ["1111111111111111111111111111111111111111111111111111111111111111"],
-      "path": "{config}/emu/bios/gba_bios.bin",
       "import": ["--import-bios", "{file}"]
     }
   ],
   "saves": {
-    "paths": { "desktop": ["{config}/emu/saves/*.sav"], "android": ["{storage}/emu/saves/*.sav"] },
     "same_on_all": true,
     "export": ["--export-saves", "{file}", "--rom", "{rom}"],
     "import": ["--import-saves", "{file}", "--rom", "{rom}"],
-    "per_game": true
+    "per_game": true,
+    "info": ["--saves-info", "--rom", "{rom}"]
   }
 }

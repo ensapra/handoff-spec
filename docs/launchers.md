@@ -19,23 +19,26 @@ For each entry in `files`:
 
 1. Ask the player for the file (or find it in their library), matching `extensions`.
 2. If `sha256` is listed, refuse a file that matches none of them.
-3. If `import` is set, run it as a command. Otherwise copy the file to `path`.
+3. Run its `import` command with the file.
+
+Then run `ready`, if the game has it: exit 0 means Play can be offered; exit 5 lists the `files` ids still missing.
 
 ## Playing
 
 1. Before: if you have a newer save than the device, restore it (below).
-2. Start `launch.program` with `launch.args` (+ `games[].args`, + `rom_args` for an emulator). Set `HANDOFF=1`.
+2. Start `launch.program` with `launch.args` (+ `games[].args`, + `rom_args` for an emulator, + the player's chosen `launch.options`). Set `HANDOFF=1`.
 3. After it exits: collect the saves (below) and upload them.
 
 ## Saves
 
-| The game has | Collect | Restore |
-| --- | --- | --- |
-| `saves.export` / `import` | run `export` into a temp file | validate, then run `import` |
-| only `saves.paths` for this platform | zip the places yourself (same archive layout) | validate, unzip into the places atomically |
-| neither | say saves aren't synced, never silently skip | — |
+- **Check first (optional):** run `saves.info` when the game has it. If `modified` and `size` match your last copy, nothing changed and you can skip the export.
+- **Collect:** run `saves.export` into a temporary file. Exit code 2 means there are no saves yet.
+- **Restore:** check the archive is a valid ZIP within the limits, then run `saves.import`.
+- **No `saves`:** tell the player saves aren't synced; never skip silently.
 
-Comparing copies: each archive entry has its last-modified time, so you can tell which copy is newer per file, or use the newest file in each archive. Keep backups; never delete the only copy.
+The archive is opaque: store, compare and upload it as one file, and keep backups. Never delete the only copy. When two copies differ, the newest export usually wins, or ask the player.
+
+`settings.export` / `settings.import` work the same way for the player's settings: back them up with the saves, and offer to bring them along when the player sets the game up on another device.
 
 With `same_on_all`, one save serves every platform. Without it, keep each platform's saves apart.
 

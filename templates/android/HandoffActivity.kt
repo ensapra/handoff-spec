@@ -31,7 +31,7 @@ class HandoffActivity : Activity() {
 
     // ---------- YOUR CODE ----------
 
-    /** Write every save into [out] as a zip: one folder per entry of saves.paths (0/, 1/, ...).
+    /** Write every save into [out] as a zip: any layout you like (HandoffZip uses 0/, 1/, ... one folder per save folder).
      *  Return SpecResult.NOTHING when there are no saves yet. Emulators with "per_game": [rom]
      *  is the game whose saves to export (read it with contentResolver), otherwise null. */
     private fun exportSaves(args: List<String>, out: OutputStream, rom: Uri?): Int {
@@ -52,6 +52,22 @@ class HandoffActivity : Activity() {
         return SpecResult.UNSUPPORTED
     }
 
+    /** Optional: write the player's settings into [out] (a zip; leave out machine-specific values),
+     *  and restore them from [input]. Return SpecResult.UNSUPPORTED if you don't offer this. */
+    private fun exportSettings(args: List<String>, out: OutputStream): Int = SpecResult.UNSUPPORTED
+    private fun importSettings(args: List<String>, input: InputStream): Int = SpecResult.UNSUPPORTED
+
+    /** Describe the current saves without exporting them: return a JSON string such as
+     *  {"modified": "2026-12-10T21:30:00Z", "size": 48213, "files": 3} ("modified": null when none). */
+    private fun savesInfo(args: List<String>, rom: Uri?): String {
+        return """{"modified": null, "size": 0, "files": 0}"""
+    }
+
+    /** Ids (from "files" in handoff.json) of anything still missing; empty when ready to play. */
+    private fun missingFiles(args: List<String>): List<String> {
+        return emptyList()
+    }
+
     /** Launchers trusted without asking, by signing certificate SHA-256 (lowercase hex).
      *  Optional: leave empty to ask the player about every launcher. */
     private val preTrusted = setOf<String>(
@@ -63,12 +79,19 @@ class HandoffActivity : Activity() {
         "--export-saves" -> Command.EXPORT_SAVES
         "--import-saves" -> Command.IMPORT_SAVES
         "--import-bios", "--import-file" -> Command.IMPORT_FILE
+        "--export-settings" -> Command.EXPORT_SETTINGS
+        "--import-settings" -> Command.IMPORT_SETTINGS
+        "--saves-info" -> Command.SAVES_INFO
+        "--ready" -> Command.READY
         else -> null
     }
 
     // ---------- the rest normally stays as it is ----------
 
-    enum class Command { EXPORT_SAVES, IMPORT_SAVES, IMPORT_FILE }
+    enum class Command(val needsFile: Boolean) {
+        EXPORT_SAVES(true), IMPORT_SAVES(true), IMPORT_FILE(true),
+        EXPORT_SETTINGS(true), IMPORT_SETTINGS(true), SAVES_INFO(false), READY(false)
+    }
 
     object SpecResult {
         const val OK = Activity.RESULT_OK
@@ -76,6 +99,7 @@ class HandoffActivity : Activity() {
         const val NOTHING = Activity.RESULT_FIRST_USER + 2
         const val UNSUPPORTED = Activity.RESULT_FIRST_USER + 3
         const val INVALID = Activity.RESULT_FIRST_USER + 4
+        const val MISSING = Activity.RESULT_FIRST_USER + 5
         const val FAILED = Activity.RESULT_FIRST_USER + 1
     }
 
@@ -88,7 +112,8 @@ class HandoffActivity : Activity() {
         val command = commandOf(args)
         val uri = intent.data
         if (caller == null || caller == packageName) return finishWith(SpecResult.DENIED, "Use startActivityForResult.")
-        if (command == null || uri == null || uri.scheme != "content") return finishWith(SpecResult.UNSUPPORTED, "Unknown command.")
+        if (command == null) return finishWith(SpecResult.UNSUPPORTED, "Unknown command.")
+        if (command.needsFile && (uri == null || uri.scheme != "content")) return finishWith(SpecResult.INVALID, "No file.")
 
         val cert = HandoffTrust.certificateOf(this, caller)
             ?: return finishWith(SpecResult.DENIED, "Caller has no single signing certificate.")
@@ -99,7 +124,7 @@ class HandoffActivity : Activity() {
         }
     }
 
-    private fun ask(caller: String, cert: String, command: Command, args: List<String>, uri: Uri) {
+    private fun ask(caller: String, cert: String, command: Command, args: List<String>, uri: Uri?) {
         val name = try {
             packageManager.getApplicationLabel(packageManager.getApplicationInfo(caller, 0)).toString()
         } catch (e: PackageManager.NameNotFoundException) {
@@ -118,24 +143,33 @@ class HandoffActivity : Activity() {
             .show()
     }
 
-    private fun run(command: Command, args: List<String>, uri: Uri) {
+    private fun run(command: Command, args: List<String>, uri: Uri?) {
         // Off the main thread: a zip of saves can take a moment. Android keeps the link valid
         // until this activity finishes.
         val rom = if (android.os.Build.VERSION.SDK_INT >= 33) intent.getParcelableExtra("rom", Uri::class.java)
                   else @Suppress("DEPRECATION") intent.getParcelableExtra<Uri>("rom")
         Executors.newSingleThreadExecutor().execute {
+            val extras = Intent()
             val code = try {
                 when (command) {
-                    Command.EXPORT_SAVES -> contentResolver.openOutputStream(uri, "wt")!!.use { exportSaves(args, it, rom) }
-                    Command.IMPORT_SAVES -> contentResolver.openInputStream(uri)!!.use { importSaves(args, it, rom) }
-                    Command.IMPORT_FILE -> contentResolver.openInputStream(uri)!!.use { importFile(args, it) }
+                    Command.EXPORT_SAVES -> contentResolver.openOutputStream(uri!!, "wt")!!.use { exportSaves(args, it, rom) }
+                    Command.IMPORT_SAVES -> contentResolver.openInputStream(uri!!)!!.use { importSaves(args, it, rom) }
+                    Command.IMPORT_FILE -> contentResolver.openInputStream(uri!!)!!.use { importFile(args, it) }
+                    Command.EXPORT_SETTINGS -> contentResolver.openOutputStream(uri!!, "wt")!!.use { exportSettings(args, it) }
+                    Command.IMPORT_SETTINGS -> contentResolver.openInputStream(uri!!)!!.use { importSettings(args, it) }
+                    Command.SAVES_INFO -> { extras.putExtra("info", savesInfo(args, rom)); SpecResult.OK }
+                    Command.READY -> {
+                        val missing = missingFiles(args)
+                        if (missing.isEmpty()) SpecResult.OK
+                        else { extras.putExtra("missing", missing.toTypedArray()); SpecResult.MISSING }
+                    }
                 }
             } catch (e: SecurityException) {
                 SpecResult.DENIED
             } catch (e: Exception) {
                 SpecResult.FAILED
             }
-            runOnUiThread { finishWith(code, null) }
+            runOnUiThread { setResult(code, extras); finish() }
         }
     }
 

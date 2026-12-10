@@ -2,7 +2,7 @@
  * Handoff save archive helper, template version 0.1 (MIT licence).
  * https://github.com/ensapra/handoff
  *
- * Writes and reads the save archive from SPEC.md section 4: one folder per save place
+ * Writes and reads a save archive (SPEC.md section 6) with one folder per save folder
  * (0/, 1/, ...), relative paths only, file times kept. Use it from HandoffActivity:
  *
  *     HandoffZip.write(out, listOf(File(filesDir, "saves")))

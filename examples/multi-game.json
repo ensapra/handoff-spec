@@ -4,14 +4,42 @@
   "name": "Example Collection",
   "kind": "port",
   "systems": ["gb"],
-  "launch": { "program": { "windows": "Collection.exe", "linux": "Collection", "android": "com.example.collection" } },
+  "launch": {
+    "program": {
+      "windows": "Collection.exe",
+      "linux": "Collection",
+      "android": "com.example.collection"
+    }
+  },
   "files": [
-    { "id": "rom-red", "type": "game", "label": "Red version ROM", "extensions": ["gb"], "import": ["--import-rom", "{file}", "--game", "red"] },
-    { "id": "rom-blue", "type": "game", "label": "Blue version ROM", "extensions": ["gb"], "import": ["--import-rom", "{file}", "--game", "blue"] }
+    {
+      "id": "rom-red",
+      "type": "game",
+      "label": "Red version ROM",
+      "extensions": ["gb"],
+      "import": ["--import-rom", "{file}", "--game", "red"]
+    },
+    {
+      "id": "rom-blue",
+      "type": "game",
+      "label": "Blue version ROM",
+      "extensions": ["gb"],
+      "import": ["--import-rom", "{file}", "--game", "blue"]
+    }
   ],
   "games": [
-    { "id": "red", "name": "Red", "args": ["--game=red"], "files": ["rom-red"] },
-    { "id": "blue", "name": "Blue", "args": ["--game=blue"], "files": ["rom-blue"] }
+    {
+      "id": "red",
+      "name": "Red",
+      "args": ["--game=red"],
+      "files": ["rom-red"]
+    },
+    {
+      "id": "blue",
+      "name": "Blue",
+      "args": ["--game=blue"],
+      "files": ["rom-blue"]
+    }
   ],
   "saves": {
     "export": ["--export-saves", "{file}"],

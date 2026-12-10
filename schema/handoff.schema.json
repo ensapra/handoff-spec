@@ -2,47 +2,129 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://raw.githubusercontent.com/ensapra/handoff/main/schema/handoff.schema.json",
   "title": "handoff.json",
-  "description": "Handoff 1: how any launcher starts a game or emulator, gives it the player's files and syncs its saves. See SPEC.md.",
+  "description": "Handoff 1: how any launcher starts a game or emulator and hands files to it and back, through commands only. See SPEC.md.",
   "type": "object",
-  "required": ["handoff", "name", "kind", "launch"],
+  "required": [
+    "handoff",
+    "name",
+    "kind",
+    "launch"
+  ],
   "properties": {
-    "$schema": { "type": "string" },
-    "handoff": { "const": 1, "description": "Format version." },
-    "name": { "type": "string", "minLength": 1, "maxLength": 100, "description": "Name players see." },
-    "kind": { "enum": ["port", "emulator"] },
+    "$schema": {
+      "type": "string"
+    },
+    "handoff": {
+      "const": 1,
+      "description": "Format version."
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100,
+      "description": "Name players see."
+    },
+    "kind": {
+      "enum": [
+        "port",
+        "emulator"
+      ]
+    },
+    "version": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "description": "The build's version, as players should see it."
+    },
+    "homepage": {
+      "type": "string",
+      "format": "uri",
+      "pattern": "^https://",
+      "maxLength": 512,
+      "description": "Project page, where players find updates."
+    },
     "systems": {
       "type": "array",
-      "items": { "$ref": "#/$defs/id" },
+      "items": {
+        "$ref": "#/$defs/id"
+      },
       "uniqueItems": true,
       "maxItems": 64,
       "description": "Consoles: what a port came from, what an emulator plays (docs/systems.md)."
     },
     "launch": {
       "type": "object",
-      "required": ["program"],
+      "required": [
+        "program"
+      ],
       "properties": {
         "program": {
           "type": "object",
           "minProperties": 1,
           "properties": {
-            "windows": { "$ref": "#/$defs/relPath" },
-            "linux": { "$ref": "#/$defs/relPath" },
-            "macos": { "$ref": "#/$defs/relPath" },
-            "android": { "type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)+$", "description": "Package name." }
+            "windows": {
+              "$ref": "#/$defs/relPath"
+            },
+            "linux": {
+              "$ref": "#/$defs/relPath"
+            },
+            "macos": {
+              "$ref": "#/$defs/relPath"
+            },
+            "android": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)+$",
+              "description": "Package name."
+            }
           },
           "additionalProperties": false
         },
-        "args": { "$ref": "#/$defs/args" },
+        "args": {
+          "$ref": "#/$defs/args"
+        },
         "rom_args": {
           "$ref": "#/$defs/args",
-          "contains": { "type": "string", "pattern": "\\{rom\\}" },
+          "contains": {
+            "type": "string",
+            "pattern": "\\{rom\\}"
+          },
           "description": "Emulators: arguments that open one game file."
+        },
+        "options": {
+          "type": "object",
+          "description": "Standard switches mapped to the game's own arguments.",
+          "properties": {
+            "fullscreen": {
+              "$ref": "#/$defs/args"
+            },
+            "borderless": {
+              "$ref": "#/$defs/args"
+            },
+            "windowed": {
+              "$ref": "#/$defs/args"
+            },
+            "language": {
+              "$ref": "#/$defs/args",
+              "contains": {
+                "const": "{value}"
+              },
+              "description": "Arguments to pick a language; {value} is a BCP 47 tag."
+            }
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/args"
+          }
         },
         "env": {
           "type": "object",
           "maxProperties": 32,
-          "propertyNames": { "pattern": "^[A-Za-z_][A-Za-z0-9_]*$" },
-          "additionalProperties": { "type": "string", "maxLength": 1024 }
+          "propertyNames": {
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+          },
+          "additionalProperties": {
+            "type": "string",
+            "maxLength": 1024
+          }
         }
       }
     },
@@ -51,71 +133,147 @@
       "maxItems": 64,
       "items": {
         "type": "object",
-        "required": ["id", "type", "label"],
+        "required": [
+          "id",
+          "type",
+          "label",
+          "import"
+        ],
         "properties": {
-          "id": { "$ref": "#/$defs/id" },
-          "type": { "enum": ["game", "bios", "firmware", "key", "other"] },
-          "label": { "type": "string", "minLength": 1, "maxLength": 100 },
-          "system": { "$ref": "#/$defs/id" },
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "type": {
+            "enum": [
+              "game",
+              "bios",
+              "firmware",
+              "key",
+              "other"
+            ]
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "system": {
+            "$ref": "#/$defs/id"
+          },
           "extensions": {
             "type": "array",
-            "items": { "type": "string", "pattern": "^[A-Za-z0-9]{1,16}$" },
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9]{1,16}$"
+            },
             "uniqueItems": true
           },
           "sha256": {
             "type": "array",
             "minItems": 1,
-            "items": { "type": "string", "pattern": "^[0-9a-fA-F]{64}$" }
+            "items": {
+              "type": "string",
+              "pattern": "^[0-9a-fA-F]{64}$"
+            }
           },
-          "optional": { "type": "boolean" },
-          "path": { "$ref": "#/$defs/place" },
-          "import": { "$ref": "#/$defs/fileCommand" }
-        },
-        "anyOf": [{ "required": ["path"] }, { "required": ["import"] }]
+          "optional": {
+            "type": "boolean"
+          },
+          "import": {
+            "$ref": "#/$defs/fileCommand"
+          }
+        }
       }
     },
     "saves": {
       "type": "object",
       "properties": {
-        "paths": {
-          "type": "object",
-          "properties": {
-            "desktop": { "$ref": "#/$defs/places" },
-            "windows": { "$ref": "#/$defs/places" },
-            "linux": { "$ref": "#/$defs/places" },
-            "macos": { "$ref": "#/$defs/places" },
-            "android": {
-              "$ref": "#/$defs/places",
-              "items": { "pattern": "^\\{storage\\}/" }
-            }
-          },
-          "additionalProperties": false
+        "same_on_all": {
+          "type": "boolean",
+          "description": "An archive exported on one platform imports on every other."
         },
-        "same_on_all": { "type": "boolean" },
-        "export": { "$ref": "#/$defs/fileCommand" },
-        "import": { "$ref": "#/$defs/fileCommand" },
-        "per_game": { "type": "boolean" }
+        "export": {
+          "$ref": "#/$defs/fileCommand"
+        },
+        "import": {
+          "$ref": "#/$defs/fileCommand"
+        },
+        "info": {
+          "$ref": "#/$defs/plainCommand",
+          "description": "Prints {\"modified\", \"size\", \"files\"} about the current saves without exporting them."
+        },
+        "per_game": {
+          "type": "boolean"
+        }
       },
-      "dependentRequired": { "export": ["import"], "import": ["export"] },
-      "anyOf": [{ "required": ["paths"] }, { "required": ["export"] }]
+      "required": [
+        "export",
+        "import"
+      ],
+      "additionalProperties": false
+    },
+    "settings": {
+      "type": "object",
+      "description": "Commands that move the player's settings in and out.",
+      "required": [
+        "export",
+        "import"
+      ],
+      "properties": {
+        "export": {
+          "$ref": "#/$defs/fileCommand"
+        },
+        "import": {
+          "$ref": "#/$defs/fileCommand"
+        },
+        "same_on_all": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
     },
     "games": {
       "type": "array",
       "maxItems": 64,
       "items": {
         "type": "object",
-        "required": ["id", "name"],
+        "required": [
+          "id",
+          "name"
+        ],
         "properties": {
-          "id": { "$ref": "#/$defs/id" },
-          "name": { "type": "string", "minLength": 1, "maxLength": 100 },
-          "args": { "$ref": "#/$defs/args" },
-          "files": { "type": "array", "items": { "$ref": "#/$defs/id" }, "uniqueItems": true }
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "args": {
+            "$ref": "#/$defs/args"
+          },
+          "files": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/id"
+            },
+            "uniqueItems": true
+          }
         }
       }
+    },
+    "ready": {
+      "$ref": "#/$defs/plainCommand",
+      "description": "Checks whether every needed file is in place. Exit 0 = ready, 5 = missing (prints {\"missing\": [ids]})."
     }
   },
   "$defs": {
-    "id": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$", "maxLength": 32 },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+      "maxLength": 32
+    },
     "relPath": {
       "type": "string",
       "minLength": 1,
@@ -123,25 +281,34 @@
       "pattern": "^(?![/\\\\])(?![A-Za-z]:)(?!.*(^|[/\\\\])\\.\\.([/\\\\]|$)).+$",
       "description": "A path inside the build: relative, no '..'."
     },
-    "place": {
-      "type": "string",
-      "maxLength": 512,
-      "pattern": "^\\{(install|data|home|config|documents|storage)\\}(/(?!\\.\\.(/|$))[^/\\\\]+)*$",
-      "description": "Starts with a placeholder, then plain folder names separated by '/'. A '*' is allowed in the last part."
-    },
-    "places": { "type": "array", "minItems": 1, "maxItems": 16, "items": { "$ref": "#/$defs/place" } },
     "args": {
       "type": "array",
       "maxItems": 32,
-      "items": { "type": "string", "minLength": 1, "maxLength": 512 }
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 512
+      }
     },
     "fileCommand": {
       "$ref": "#/$defs/args",
       "minItems": 1,
-      "contains": { "const": "{file}" },
+      "contains": {
+        "const": "{file}"
+      },
       "minContains": 1,
       "maxContains": 1,
       "description": "Arguments for launch.program. Exactly one is {file}."
+    },
+    "plainCommand": {
+      "$ref": "#/$defs/args",
+      "minItems": 1,
+      "not": {
+        "contains": {
+          "const": "{file}"
+        }
+      },
+      "description": "Arguments for launch.program, without {file}."
     }
   }
 }

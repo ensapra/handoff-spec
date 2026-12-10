@@ -3,6 +3,14 @@
   "handoff": 1,
   "name": "Tiny Port",
   "kind": "port",
-  "launch": { "program": { "windows": "TinyPort.exe", "linux": "TinyPort" } },
-  "saves": { "paths": { "desktop": ["{install}/saves"] } }
+  "launch": {
+    "program": {
+      "windows": "TinyPort.exe",
+      "linux": "TinyPort"
+    }
+  },
+  "saves": {
+    "export": ["--export-saves", "{file}"],
+    "import": ["--import-saves", "{file}"]
+  }
 }

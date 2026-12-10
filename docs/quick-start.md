@@ -15,26 +15,18 @@
        "program": { "windows": "MyPort.exe", "linux": "MyPort.AppImage", "macos": "MyPort.app", "android": "com.example.myport" }
      },
      "files": [
-       { "id": "game", "type": "game", "label": "Your copy of the game", "extensions": ["z64"], "sha256": ["…"], "path": "{install}/game.z64" }
+       { "id": "game", "type": "game", "label": "Your copy of the game", "extensions": ["z64"], "sha256": ["…"],
+         "import": ["--import-game", "{file}"] }
      ],
-     "saves": { "paths": { "desktop": ["{data}/saves"] } }
+     "saves": {
+       "same_on_all": true,
+       "export": ["--export-saves", "{file}"],
+       "import": ["--import-saves", "{file}"]
+     }
    }
    ```
 
-   That's enough on desktop. Save paths a launcher can reach are all it needs.
-
-2. **Android, or saves in private storage:** add commands.
-
-   ```json
-   "saves": {
-     "paths": { "desktop": ["{data}/saves"] },
-     "same_on_all": true,
-     "export": ["--export-saves", "{file}"],
-     "import": ["--import-saves", "{file}"]
-   }
-   ```
-
-   Then handle them with the template for your engine:
+2. **Handle the commands** with the template for your engine. Each one parses the flags and calls your code: zip your saves into the file, unzip a file into your saves, copy an imported file where you need it.
 
    | Engine | Template |
    | --- | --- |
@@ -42,11 +34,34 @@
    | C / C++ (SDL, raylib, plain) | [`templates/c/handoff.c`](../templates/c/handoff.c) |
    | Godot 4 | [`templates/godot/handoff.gd`](../templates/godot/handoff.gd) |
 
-3. **Need a BIOS or keys on Android?** Give the file an `import` command the same way:
+3. **Need a BIOS or keys?** Add them to `files` the same way:
 
    ```json
    { "id": "bios", "type": "bios", "system": "gba", "label": "GBA BIOS", "sha256": ["…"], "import": ["--import-bios", "{file}"] }
    ```
+
+## Nice extras
+
+All optional, all small:
+
+```json
+"version": "1.2.0",
+"homepage": "https://example.com/my-port",
+"launch": {
+  "program": { "...": "..." },
+  "options": { "fullscreen": ["--fullscreen"], "windowed": ["--windowed"], "language": ["--lang", "{value}"] }
+},
+"saves": { "...": "...", "info": ["--saves-info"] },
+"settings": { "export": ["--export-settings", "{file}"], "import": ["--import-settings", "{file}"] },
+"ready": ["--ready"]
+```
+
+- `options`: lets launchers offer fullscreen / windowed / language without knowing your flags.
+- `saves.info`: print `{"modified": "...", "size": 123, "files": 2}` so launchers skip exports when nothing changed.
+- `settings`: same as saves, for controls/video/audio, so players keep their setup on a new device. Leave out machine-specific values.
+- `ready`: exit 0 when every needed file is in place, or exit 5 and print `{"missing": ["bios"]}`.
+
+The templates already handle `--saves-info` and `--ready`; fill in the two functions.
 
 ## Emulators
 
@@ -60,7 +75,6 @@ Add how to open a game file, and what you play:
   "rom_args": ["{rom}"]
 },
 "saves": {
-  "paths": { "desktop": ["{config}/emu/saves"], "android": ["{storage}/emu/saves"] },
   "export": ["--export-saves", "{file}", "--rom", "{rom}"],
   "import": ["--import-saves", "{file}", "--rom", "{rom}"],
   "per_game": true

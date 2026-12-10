@@ -13,7 +13,6 @@ Put `handoff.json` in your build. Any launcher that supports Handoff can then pl
     "program": { "windows": "MyPort.exe", "linux": "MyPort", "android": "com.example.myport" }
   },
   "saves": {
-    "paths": { "desktop": ["{data}/saves"] },
     "export": ["--export-saves", "{file}"],
     "import": ["--import-saves", "{file}"]
   }
@@ -22,12 +21,12 @@ Put `handoff.json` in your build. Any launcher that supports Handoff can then pl
 
 ## Why
 
-- **Works everywhere.** One file for every platform. Where a launcher can reach your saves (desktop, Android shared storage) it uses `paths`. Where it can't (Android private storage) it runs your `export` / `import` commands instead: you hand it a zip, it hands one back.
+- **Commands, not paths.** The launcher never touches your folders. It runs your `export` / `import` commands and gets a zip back, or hands you a zip, a BIOS or a game file. You decide where everything goes, so one file works on every platform.
 - **No storage permissions on Android.** Your saves stay in your app's private storage. The player approves a launcher once with one tap.
 - **Independent and decentralized.** Each game ships its own file. No central catalog, server, account or signing authority, and no launcher gets special treatment.
 - **Ports and emulators.** Emulators add how to open a game file (`rom_args`) and which systems they play.
 - **Open or closed source.** The file ships in the build, not the source code.
-- **Small.** Six top-level fields, most optional. A port without commands needs about ten lines.
+- **Small.** A handful of top-level fields, most optional. Extras such as `settings` export/import, `saves.info`, `ready` and standard launch `options` (fullscreen, windowed, language) are one line each. A port needs about fifteen lines and two command-line flags.
 
 ## Start here
 

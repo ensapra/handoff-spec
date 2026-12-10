@@ -5,17 +5,21 @@
 # the game for a command, it runs it and quits with the exit code. Put "--headless" first in the
 # command's arguments in handoff.json so no window opens:
 #   "export": ["--headless", "--export-saves", "{file}"]
-# Save places: one entry per saves.paths entry in handoff.json, in the same order.
+# Your save folders. The archive layout (0/, 1/, ... one folder each) is this template's choice;
+# any layout works as long as import reads what export wrote.
 # Android: Godot's Android export needs the Kotlin activity from templates/android instead.
 extends Node
 
 const SAVE_PLACES: Array[String] = ["user://saves"]
+# Settings files to carry between devices (leave out machine-specific ones). Empty = not offered.
+const SETTINGS_FILES: Array[String] = ["user://settings.cfg"]
 
 const GC_OK := 0
 const GC_NOTHING := 2
 const GC_UNSUPPORTED := 3
 const GC_INVALID := 4
 const GC_FAILED := 1
+const GC_MISSING := 5
 
 func _ready() -> void:
 	var args := OS.get_cmdline_args() + OS.get_cmdline_user_args()
@@ -26,6 +30,14 @@ func _ready() -> void:
 		code = import_saves(_arg(args, "--import-saves"))
 	elif _arg(args, "--import-bios") != "":
 		code = import_file("bios", _arg(args, "--import-bios"))
+	elif _arg(args, "--export-settings") != "":
+		code = export_settings(_arg(args, "--export-settings"))
+	elif _arg(args, "--import-settings") != "":
+		code = import_settings(_arg(args, "--import-settings"))
+	elif args.has("--saves-info"):
+		code = saves_info()
+	elif args.has("--ready"):
+		code = check_ready()
 	if code >= 0:
 		get_tree().quit(code)
 
@@ -99,6 +111,76 @@ func import_saves(path: String) -> int:
 			return GC_FAILED
 		_remove(place + ".handoff-old")
 	return GC_OK
+
+func export_settings(path: String) -> int:
+	if SETTINGS_FILES.is_empty():
+		return GC_UNSUPPORTED
+	var zip := ZIPPacker.new()
+	if zip.open(path) != OK:
+		return GC_FAILED
+	for f in SETTINGS_FILES:
+		if FileAccess.file_exists(f):
+			zip.start_file(f.get_file())
+			zip.write_file(FileAccess.get_file_as_bytes(f))
+			zip.close_file()
+	zip.close()
+	return GC_OK
+
+func import_settings(path: String) -> int:
+	if SETTINGS_FILES.is_empty():
+		return GC_UNSUPPORTED
+	var zip := ZIPReader.new()
+	if zip.open(path) != OK:
+		return GC_INVALID
+	for f in SETTINGS_FILES:
+		var name := f.get_file()
+		if zip.file_exists(name):
+			# Write next to the old file, then swap, so a failure keeps the old settings.
+			var tmp := f + ".handoff-new"
+			var out := FileAccess.open(tmp, FileAccess.WRITE)
+			if out == null:
+				return GC_FAILED
+			out.store_buffer(zip.read_file(name))
+			out.close()
+			DirAccess.rename_absolute(ProjectSettings.globalize_path(tmp), ProjectSettings.globalize_path(f))
+	zip.close()
+	return GC_OK
+
+func saves_info() -> int:
+	var newest := 0
+	var size := 0
+	var files := 0
+	for place in SAVE_PLACES:
+		var r := _scan(ProjectSettings.globalize_path(place))
+		newest = max(newest, r[0]); size += r[1]; files += r[2]
+	var modified = null if files == 0 else Time.get_datetime_string_from_unix_time(newest) + "Z"
+	print(JSON.stringify({"modified": modified, "size": size, "files": files}))
+	return GC_OK
+
+func _scan(dir_path: String) -> Array:
+	var dir := DirAccess.open(dir_path)
+	if dir == null:
+		return [0, 0, 0]
+	var out := [0, 0, 0]
+	for f in dir.get_files():
+		var p := dir_path.path_join(f)
+		out[0] = max(out[0], FileAccess.get_modified_time(p))
+		var fa := FileAccess.open(p, FileAccess.READ)
+		if fa:
+			out[1] += fa.get_length()
+		out[2] += 1
+	for d in dir.get_directories():
+		var r := _scan(dir_path.path_join(d))
+		out[0] = max(out[0], r[0]); out[1] += r[1]; out[2] += r[2]
+	return out
+
+func check_ready() -> int:
+	# YOUR CODE: list the ids (from "files" in handoff.json) of anything still missing.
+	var missing: Array[String] = []
+	if missing.is_empty():
+		return GC_OK
+	print(JSON.stringify({"missing": missing}))
+	return GC_MISSING
 
 func import_file(what: String, path: String) -> int:
 	# YOUR CODE: copy `path` where your game needs it, e.g. user://bios/

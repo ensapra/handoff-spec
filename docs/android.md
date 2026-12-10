@@ -11,7 +11,7 @@ Nothing to add for most games:
 
 ## Commands
 
-Commands (`saves.export`, `saves.import`, `files[].import`) need one activity in the game. Copy [`templates/android/HandoffActivity.kt`](../templates/android/HandoffActivity.kt), fill in your functions, and add:
+Commands (`saves.*`, `settings.*`, `files[].import`, `ready`) need one activity in the game. Copy [`templates/android/HandoffActivity.kt`](../templates/android/HandoffActivity.kt), fill in your functions, and add:
 
 ```xml
 <activity
@@ -37,7 +37,7 @@ No permission is needed. The activity runs in your app's process, so native game
 | action | `handoff.action.COMMAND` |
 | package | the game's package (explicit) |
 | `args` extra | the command's arguments, `{file}` and `{rom}` as `-` |
-| data | a `content://` link to the file, from the launcher's `FileProvider` |
+| data | for commands with `{file}`: a `content://` link to the file, from the launcher's `FileProvider` |
 | flags | `FLAG_GRANT_READ_URI_PERMISSION` (import) or `FLAG_GRANT_WRITE_URI_PERMISSION` (export) |
 | `rom` extra | for `per_game` emulator commands: a `content://` link to the game file, also granted for reading |
 
@@ -55,6 +55,8 @@ startForResult.launch(intent) // RESULT_OK, RESULT_CANCELED or RESULT_FIRST_USER
 ```
 
 Android drops the grant when the activity finishes.
+
+What comes back in the result `Intent`: `error` (string) on failure, `info` (JSON string) for `saves.info`, `missing` (string array) when `ready` answers `RESULT_FIRST_USER + 5`.
 
 ## Reading `handoff.json`
 
@@ -81,4 +83,3 @@ Launchers on Android 11+ declare what they look for:
 
 - Commands are never sent while the game runs.
 - Keep the command activity light: don't boot the engine to zip a folder.
-- Saves in shared storage (`{storage}/…`) can be listed in `saves.paths.android` instead. That needs the "All files access" permission on the launcher's side.

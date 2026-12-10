@@ -1,5 +1,5 @@
 /*
- * Game Handoff for Android, template version 0.1 (MIT licence).
+ * Handoff for Android, template version 0.1 (MIT licence).
  * https://github.com/ensapra/handoff
  *
  * Lets a launcher the player approved run this game's commands (export saves, import saves,

@@ -1,4 +1,4 @@
-# Game Handoff
+# Handoff
 
 **One small JSON file that lets any launcher start a game or emulator, give it the player's files, and sync its saves, on Windows, Linux, macOS and Android.**
 

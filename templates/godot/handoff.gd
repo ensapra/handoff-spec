@@ -1,4 +1,4 @@
-# Game Handoff for Godot 4 (desktop builds), template version 0.1 (MIT licence).
+# Handoff for Godot 4 (desktop builds), template version 0.1 (MIT licence).
 # https://github.com/ensapra/handoff
 #
 # Add this script as an autoload named Handoff, first in the list. When the launcher started

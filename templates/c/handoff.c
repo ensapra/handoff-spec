@@ -1,5 +1,5 @@
 /*
- * Game Handoff for Windows, Linux and macOS, template version 0.1 (MIT licence).
+ * Handoff for Windows, Linux and macOS, template version 0.1 (MIT licence).
  * https://github.com/ensapra/handoff
  *
  * Call handoff_handle() first thing in main(). When the launcher started the game for a command, it

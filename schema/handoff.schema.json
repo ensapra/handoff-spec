@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://raw.githubusercontent.com/ensapra/handoff/main/schema/handoff.schema.json",
   "title": "handoff.json",
-  "description": "Game Handoff 1: how any launcher starts a game or emulator, gives it the player's files and syncs its saves. See SPEC.md.",
+  "description": "Handoff 1: how any launcher starts a game or emulator, gives it the player's files and syncs its saves. See SPEC.md.",
   "type": "object",
   "required": ["handoff", "name", "kind", "launch"],
   "properties": {

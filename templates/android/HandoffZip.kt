@@ -1,5 +1,5 @@
 /*
- * Game Handoff save archive helper, template version 0.1 (MIT licence).
+ * Handoff save archive helper, template version 0.1 (MIT licence).
  * https://github.com/ensapra/handoff
  *
  * Writes and reads the save archive from SPEC.md section 4: one folder per save place

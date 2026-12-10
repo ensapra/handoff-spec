@@ -1,4 +1,4 @@
-# Game Handoff specification, draft 0.1
+# Handoff specification, draft 0.1
 
 `handoff.json` tells any launcher how to start a game or emulator, which files the player brings, and where the saves are, on every platform. A launcher reads it and works with no per-game code.
 

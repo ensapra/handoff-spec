@@ -1,0 +1,31 @@
+{
+  "$schema": "../schema/handoff.schema.json",
+  "handoff": 1,
+  "name": "Example GBA Emulator",
+  "kind": "emulator",
+  "systems": ["gb", "gbc", "gba"],
+  "launch": {
+    "program": { "windows": "emu.exe", "linux": "emu", "macos": "Emu.app", "android": "com.example.emu" },
+    "rom_args": ["{rom}"]
+  },
+  "files": [
+    {
+      "id": "gba-bios",
+      "type": "bios",
+      "system": "gba",
+      "label": "GBA BIOS",
+      "optional": true,
+      "extensions": ["bin"],
+      "sha256": ["1111111111111111111111111111111111111111111111111111111111111111"],
+      "path": "{config}/emu/bios/gba_bios.bin",
+      "import": ["--import-bios", "{file}"]
+    }
+  ],
+  "saves": {
+    "paths": { "desktop": ["{config}/emu/saves/*.sav"], "android": ["{storage}/emu/saves/*.sav"] },
+    "same_on_all": true,
+    "export": ["--export-saves", "{file}", "--rom", "{rom}"],
+    "import": ["--import-saves", "{file}", "--rom", "{rom}"],
+    "per_game": true
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "$schema": "../schema/handoff.schema.json",
+  "handoff": 1,
+  "name": "Example Port",
+  "kind": "port",
+  "systems": ["gamecube"],
+  "launch": {
+    "program": {
+      "windows": "ExamplePort.exe",
+      "linux": "ExamplePort.AppImage",
+      "macos": "ExamplePort.app",
+      "android": "com.example.port"
+    },
+    "args": ["--fullscreen"]
+  },
+  "files": [
+    {
+      "id": "game",
+      "type": "game",
+      "label": "Your copy of the game",
+      "extensions": ["iso", "rvz"],
+      "sha256": ["0000000000000000000000000000000000000000000000000000000000000000"],
+      "path": "{data}/game.iso",
+      "import": ["--import-game", "{file}"]
+    }
+  ],
+  "saves": {
+    "paths": { "desktop": ["{data}/saves"] },
+    "same_on_all": true,
+    "export": ["--export-saves", "{file}"],
+    "import": ["--import-saves", "{file}"]
+  }
+}

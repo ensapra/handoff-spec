@@ -1,0 +1,8 @@
+{
+  "$schema": "../schema/handoff.schema.json",
+  "handoff": 1,
+  "name": "Tiny Port",
+  "kind": "port",
+  "launch": { "program": { "windows": "TinyPort.exe", "linux": "TinyPort" } },
+  "saves": { "paths": { "desktop": ["{install}/saves"] } }
+}

@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://raw.githubusercontent.com/ensapra/handoff/main/schema/handoff.schema.json",
+  "$id": "https://raw.githubusercontent.com/ensapra/handoff-spec/main/schema/handoff.schema.json",
   "title": "handoff.json",
   "description": "Handoff 1: how any launcher starts a game or emulator and hands files to it and back, through commands only. See SPEC.md.",
   "type": "object",
@@ -125,6 +125,10 @@
             "type": "string",
             "maxLength": 1024
           }
+        },
+        "close_notice": {
+          "type": "boolean",
+          "description": "Android: the game calls send() on the launcher's handoff_closed PendingIntent when it closes."
         }
       }
     },

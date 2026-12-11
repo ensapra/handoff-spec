@@ -1,11 +1,12 @@
 /*
  * Handoff for Android, template version 0.1 (MIT licence).
- * https://github.com/ensapra/handoff
+ * https://github.com/ensapra/handoff-spec
  *
  * Lets a launcher the player approved run this game's commands (export saves, import saves,
  * import a file) without any access to the game's folders. Copy this file into your app, change
  * the package line, fill in the three functions marked YOUR CODE, and add the <activity> from
- * docs/android.md to your manifest.
+ * docs/android.md to your manifest. In your main activity, call HandoffSession.started(this) in
+ * onCreate and HandoffSession.stopped(this) in onDestroy, so commands are refused while the game runs.
  *
  * Security, in short (docs/security.md):
  *  - Only callers that use startActivityForResult are answered: Android then tells us who they are.
@@ -16,6 +17,7 @@ package com.example.mygame
 
 import android.app.Activity
 import android.app.AlertDialog
+import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -100,6 +102,7 @@ class HandoffActivity : Activity() {
         const val UNSUPPORTED = Activity.RESULT_FIRST_USER + 3
         const val INVALID = Activity.RESULT_FIRST_USER + 4
         const val MISSING = Activity.RESULT_FIRST_USER + 5
+        const val BUSY = Activity.RESULT_FIRST_USER + 6
         const val FAILED = Activity.RESULT_FIRST_USER + 1
     }
 
@@ -114,6 +117,7 @@ class HandoffActivity : Activity() {
         if (caller == null || caller == packageName) return finishWith(SpecResult.DENIED, "Use startActivityForResult.")
         if (command == null) return finishWith(SpecResult.UNSUPPORTED, "Unknown command.")
         if (command.needsFile && (uri == null || uri.scheme != "content")) return finishWith(SpecResult.INVALID, "No file.")
+        if (HandoffSession.gameRunning) return finishWith(SpecResult.BUSY, "The game is running.")
 
         val cert = HandoffTrust.certificateOf(this, caller)
             ?: return finishWith(SpecResult.DENIED, "Caller has no single signing certificate.")
@@ -148,9 +152,11 @@ class HandoffActivity : Activity() {
         // until this activity finishes.
         val rom = if (android.os.Build.VERSION.SDK_INT >= 33) intent.getParcelableExtra("rom", Uri::class.java)
                   else @Suppress("DEPRECATION") intent.getParcelableExtra<Uri>("rom")
+        if (!HandoffSession.commandRunning.compareAndSet(false, true)) return finishWith(SpecResult.BUSY, "Another command is running.")
         Executors.newSingleThreadExecutor().execute {
             val extras = Intent()
             val code = try {
+                if (HandoffSession.gameRunning) SpecResult.BUSY else
                 when (command) {
                     Command.EXPORT_SAVES -> contentResolver.openOutputStream(uri!!, "wt")!!.use { exportSaves(args, it, rom) }
                     Command.IMPORT_SAVES -> contentResolver.openInputStream(uri!!)!!.use { importSaves(args, it, rom) }
@@ -169,6 +175,7 @@ class HandoffActivity : Activity() {
             } catch (e: Exception) {
                 SpecResult.FAILED
             }
+            HandoffSession.commandRunning.set(false)
             runOnUiThread { setResult(code, extras); finish() }
         }
     }
@@ -176,6 +183,38 @@ class HandoffActivity : Activity() {
     private fun finishWith(code: Int, error: String?) {
         setResult(code, if (error == null) null else Intent().putExtra("error", error))
         finish()
+    }
+}
+
+/**
+ * Tracks whether the game itself is open, so commands are refused while it runs (busy), and sends
+ * the launcher's optional "handoff_closed" notice when the player closes the game.
+ *
+ *     override fun onCreate(b: Bundle?) { super.onCreate(b); HandoffSession.started(this) }
+ *     override fun onDestroy() { HandoffSession.stopped(this); super.onDestroy() }
+ *
+ * Set "close_notice": true in handoff.json's "launch" once you call these.
+ */
+object HandoffSession {
+    @Volatile var gameRunning = false
+        private set
+    val commandRunning = java.util.concurrent.atomic.AtomicBoolean(false)
+    private var closedNotice: PendingIntent? = null
+
+    fun started(activity: Activity) {
+        gameRunning = true
+        val notice = if (Build.VERSION.SDK_INT >= 33)
+            activity.intent.getParcelableExtra("handoff_closed", PendingIntent::class.java)
+        else @Suppress("DEPRECATION") activity.intent.getParcelableExtra<PendingIntent>("handoff_closed")
+        if (notice != null) closedNotice = notice
+    }
+
+    fun stopped(activity: Activity) {
+        if (!activity.isFinishing) return // only rotating or going to the background
+        gameRunning = false
+        val notice = closedNotice ?: return
+        closedNotice = null
+        try { notice.send() } catch (e: PendingIntent.CanceledException) { /* launcher is gone */ }
     }
 }
 

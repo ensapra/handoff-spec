@@ -56,6 +56,19 @@ startForResult.launch(intent) // RESULT_OK, RESULT_CANCELED or RESULT_FIRST_USER
 
 Android drops the grant when the activity finishes.
 
+`RESULT_FIRST_USER + 6` means busy: the game is still running (maybe just in the background). Try again after it closes.
+
+To hear when the game closes (only games with `close_notice`), add a `PendingIntent` to the start intent:
+
+```kotlin
+val closed = PendingIntent.getBroadcast(this, 0,
+    Intent(this, GameClosedReceiver::class.java).putExtra("package", gamePackage),
+    PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+startIntent.putExtra("handoff_closed", closed)
+```
+
+It's a hint, not a promise: if the game is killed, nothing arrives, so keep your usual fallback.
+
 What comes back in the result `Intent`: `error` (string) on failure, `info` (JSON string) for `saves.info`, `missing` (string array) when `ready` answers `RESULT_FIRST_USER + 5`.
 
 ## Reading `handoff.json`
@@ -81,5 +94,6 @@ Launchers on Android 11+ declare what they look for:
 
 ## Notes
 
-- Commands are never sent while the game runs.
+- Launchers don't send commands while the game runs, and the template refuses them anyway with `RESULT_FIRST_USER + 6` (busy). Call `HandoffSession.started(this)` in your main activity's `onCreate` and `HandoffSession.stopped(this)` in its `onDestroy`.
+- With `"close_notice": true`, `HandoffSession.stopped` also sends the launcher's `handoff_closed` notice when the activity is finishing, so the launcher can sync right away.
 - Keep the command activity light: don't boot the engine to zip a folder.

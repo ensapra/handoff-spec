@@ -1,6 +1,6 @@
 /*
  * Handoff save archive helper, template version 0.1 (MIT licence).
- * https://github.com/ensapra/handoff
+ * https://github.com/ensapra/handoff-spec
  *
  * Writes and reads a save archive (SPEC.md section 6) with one folder per save folder
  * (0/, 1/, ...), relative paths only, file times kept. Use it from HandoffActivity:

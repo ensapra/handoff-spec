@@ -18,7 +18,8 @@
       "fullscreen": ["--fullscreen"],
       "windowed": ["--windowed"],
       "language": ["--lang", "{value}"]
-    }
+    },
+    "close_notice": true
   },
   "files": [
     {

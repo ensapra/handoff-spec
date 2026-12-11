@@ -82,12 +82,14 @@ That's the whole format: a handful of top-level fields, most optional. More exam
 | `rom_args` | Emulators: arguments to start one game, e.g. `["{rom}"]` or `["-e", "{rom}"]`. |
 | `options` | Standard switches a launcher can offer the player, each mapped to the game's own arguments (below). |
 | `env` | Desktop only: extra environment variables. |
+| `close_notice` | Android: `true` when the game tells the launcher it has closed (below). |
 
 On Android:
 
 - Without a game file, the launcher opens the app's launcher activity (`getLaunchIntentForPackage`).
 - With a game file (`rom_args`), it sends `ACTION_VIEW` to the app's package with the file as the intent's data (`content://`, read permission granted). The app needs an intent filter for `ACTION_VIEW`, which most Android emulators already have.
 - The filled-in arguments go in the string-array extra `args`.
+- The launcher MAY add a `handoff_closed` extra: a `PendingIntent` it created for itself. A game with `close_notice` calls `send()` on it once, when the player has closed the game for good (its main activity is finishing). The launcher can then sync right away. A launcher MUST NOT rely on it: if the game is killed, nothing arrives. Desktop launchers don't need this, because they see the process exit.
 
 `options` keys a launcher understands:
 
@@ -183,7 +185,7 @@ A command is an argument list: `saves.export`, `saves.import`, `saves.info`, `se
 
 Rules:
 
-1. Never while the game is running, and one command at a time per game.
+1. Never while the game is running, and one command at a time per game. Launchers SHOULD NOT send one then, and games MUST refuse one then with `6` (busy): a launcher can't always tell that the game is still running, especially on Android.
 2. No window, no sound. On Android only the one-time [Allow prompt](docs/security.md).
 3. Done within 60 seconds.
 4. Imports are atomic: new files under temporary names, then renamed. On failure the old files stay.
@@ -196,6 +198,7 @@ Rules:
 | `3` | `RESULT_FIRST_USER + 3` | Not supported by this build. |
 | `4` | `RESULT_FIRST_USER + 4` | The file is wrong (bad archive, wrong BIOS). |
 | `5` | `RESULT_FIRST_USER + 5` | `ready` only: something is missing. |
+| `6` | `RESULT_FIRST_USER + 6` | Busy: the game or another command is running. Nothing was changed; try again after it closes. |
 | — | `RESULT_CANCELED` | The player didn't allow this launcher. |
 | other | other | Failed. A message MAY go to stderr or the `error` extra. |
 

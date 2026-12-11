@@ -1,5 +1,5 @@
 # Handoff for Godot 4 (desktop builds), template version 0.1 (MIT licence).
-# https://github.com/ensapra/handoff
+# https://github.com/ensapra/handoff-spec
 #
 # Add this script as an autoload named Handoff, first in the list. When the launcher started
 # the game for a command, it runs it and quits with the exit code. Put "--headless" first in the
@@ -20,11 +20,17 @@ const GC_UNSUPPORTED := 3
 const GC_INVALID := 4
 const GC_FAILED := 1
 const GC_MISSING := 5
+const GC_BUSY := 6
 
 func _ready() -> void:
 	var args := OS.get_cmdline_args() + OS.get_cmdline_user_args()
 	var code := -1
-	if _arg(args, "--export-saves") != "":
+	var commands := ["--export-saves", "--import-saves", "--import-bios", "--export-settings",
+		"--import-settings", "--saves-info", "--ready"]
+	if commands.any(func(c): return args.has(c)) and game_running():
+		printerr("The game is running.")
+		code = GC_BUSY
+	elif _arg(args, "--export-saves") != "":
 		code = export_saves(_arg(args, "--export-saves"))
 	elif _arg(args, "--import-saves") != "":
 		code = import_saves(_arg(args, "--import-saves"))
@@ -40,6 +46,11 @@ func _ready() -> void:
 		code = check_ready()
 	if code >= 0:
 		get_tree().quit(code)
+
+func game_running() -> bool:
+	# YOUR CODE: return true while another copy of the game is open, e.g. a lock file the game
+	# holds open while it runs. Commands are then refused with GC_BUSY and change nothing.
+	return false
 
 func _arg(args: PackedStringArray, flag: String) -> String:
 	var i := args.find(flag)

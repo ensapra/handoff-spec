@@ -46,7 +46,7 @@ Put `handoff.json` in your build. Any launcher that supports Handoff can then pl
 Point your editor at the schema for autocomplete:
 
 ```json
-{ "$schema": "https://raw.githubusercontent.com/ensapra/handoff/main/schema/handoff.schema.json" }
+{ "$schema": "https://raw.githubusercontent.com/ensapra/handoff-spec/main/schema/handoff.schema.json" }
 ```
 
 ## Status

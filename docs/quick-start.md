@@ -6,7 +6,7 @@
 
    ```json
    {
-     "$schema": "https://raw.githubusercontent.com/ensapra/handoff/main/schema/handoff.schema.json",
+     "$schema": "https://raw.githubusercontent.com/ensapra/handoff-spec/main/schema/handoff.schema.json",
      "handoff": 1,
      "name": "My Port",
      "kind": "port",

@@ -1,6 +1,6 @@
 /*
  * Handoff for Windows, Linux and macOS, template version 0.1 (MIT licence).
- * https://github.com/ensapra/handoff
+ * https://github.com/ensapra/handoff-spec
  *
  * Call handoff_handle() first thing in main(). When the launcher started the game for a command, it
  * runs that command and returns 1 with the exit code; the game then exits without opening a
@@ -24,6 +24,7 @@ enum {
     HANDOFF_UNSUPPORTED = 3, /* unknown command */
     HANDOFF_INVALID = 4,     /* the file is not valid */
     HANDOFF_MISSING = 5,     /* --ready: something is missing */
+    HANDOFF_BUSY = 6,        /* the game is running: nothing was changed */
     HANDOFF_FAILED = 1
 };
 
@@ -47,6 +48,11 @@ int handoff_saves_info(const char *game);
  * {"missing": ["bios"]} (ids from "files" in handoff.json) and return HANDOFF_MISSING. */
 int handoff_ready(void);
 
+/* YOUR CODE: return 1 while the game itself is running, e.g. by holding a lock file open
+ * (flock / LockFileEx) for as long as the game runs and checking it here. Commands are then
+ * refused with HANDOFF_BUSY. */
+int handoff_game_running(void);
+
 /* True when `flag` appears on its own. */
 static int handoff_has(int argc, char **argv, const char *flag) {
     for (int i = 1; i < argc; i++)
@@ -65,6 +71,16 @@ int handoff_handle(int argc, char **argv, int *code) {
     const char *file;
     const char *game = handoff_arg(argc, argv, "--game");
     if (!game) game = handoff_arg(argc, argv, "--rom");
+
+    static const char *const commands[] = {"--export-saves", "--import-saves", "--import-bios",
+        "--import-file", "--export-settings", "--import-settings", "--saves-info", "--ready"};
+    for (size_t i = 0; i < sizeof commands / sizeof commands[0]; i++) {
+        if (handoff_has(argc, argv, commands[i]) && handoff_game_running()) {
+            fputs("The game is running.\n", stderr);
+            *code = HANDOFF_BUSY;
+            return 1;
+        }
+    }
 
     if ((file = handoff_arg(argc, argv, "--export-saves"))) {
         *code = handoff_export_saves(file, game);

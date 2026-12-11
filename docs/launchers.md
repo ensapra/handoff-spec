@@ -27,7 +27,7 @@ Then run `ready`, if the game has it: exit 0 means Play can be offered; exit 5 l
 
 1. Before: if you have a newer save than the device, restore it (below).
 2. Start `launch.program` with `launch.args` (+ `games[].args`, + `rom_args` for an emulator, + the player's chosen `launch.options`). Set `HANDOFF=1`.
-3. After it exits: collect the saves (below) and upload them.
+3. After it exits: collect the saves (below) and upload them. On Android you can't always see the game exit: listen for the `handoff_closed` notice when the game has `close_notice` ([android.md](android.md)), and treat exit code `6` (busy) from any command as "still running, try later".
 
 ## Saves
 

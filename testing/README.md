@@ -4,9 +4,7 @@ A minimal build folder for testing a launcher's `handoff.json` import on Windows
 
 - `handoff.json`: launch info only (program per platform, args, two options).
 - `bin/handoff-test-port`: a tiny program for Linux and macOS that prints its arguments and working directory, then exits. Nothing to compile.
-- `src/handoff-test-port.c`: the same program in C, for the Windows build (`bin/handoff-test-port.exe`).
-
-**Ready-made download:** the [test-port release](https://github.com/ensapra/handoff-spec/releases/tag/test-port) has `handoff-test-port.zip` with everything, Windows `.exe` included.
+- `src/handoff-test-port.c`: the same program in C, for Windows. Build it into `bin/handoff-test-port.exe` with any C compiler, e.g. `gcc -O2 -o bin/handoff-test-port.exe src/handoff-test-port.c`.
 
 ## What to check
 

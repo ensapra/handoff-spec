@@ -40,8 +40,9 @@ Put `handoff.json` in your build. Any launcher that supports Handoff can then pl
 - [docs/android.md](docs/android.md): starting games and running commands on Android.
 - [docs/systems.md](docs/systems.md): common system ids.
 - [schema/handoff.schema.json](schema/handoff.schema.json): JSON Schema, for editors and CI.
-- [templates/](templates): copy-paste code for Android (Kotlin), C/C++ and Godot 4.
-- [examples/](examples): a port, an emulator, and a port with BIOS and commands.
+- [examples/](examples): sample `handoff.json` files, one folder each: a minimal port, a full port, an emulator, a multi-game release.
+- [templates/](templates): **making a game?** Copy-paste code for Android (Kotlin), C/C++ and Godot 4.
+- [testing/](testing): **building a launcher?** A fake build for Windows, Linux and macOS to test your import with.
 
 Point your editor at the schema for autocomplete:
 

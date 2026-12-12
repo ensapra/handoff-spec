@@ -11,7 +11,7 @@ What a launcher does with `handoff.json`, in order.
 | macOS `.app` | `Contents/Resources/handoff.json` |
 | Installed Android app | `assets/handoff.json` of its APK |
 
-Validate it against [`schema/handoff.schema.json`](../schema/handoff.schema.json) and ignore fields you don't know.
+Validate it against [`schema/handoff.schema.json`](../schema/handoff.schema.json) and ignore fields you don't know. To test your import, use the fake build in [`testing/`](../testing).
 
 ## Setting up
 

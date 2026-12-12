@@ -1,5 +1,5 @@
 {
-  "$schema": "../schema/handoff.schema.json",
+  "$schema": "../../schema/handoff.schema.json",
   "handoff": 1,
   "name": "Example GBA Emulator",
   "kind": "emulator",

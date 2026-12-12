@@ -1,0 +1,19 @@
+{
+  "$schema": "../schema/handoff.schema.json",
+  "handoff": 1,
+  "name": "Handoff Test Port",
+  "kind": "port",
+  "version": "0.1.0",
+  "launch": {
+    "program": {
+      "windows": "bin/handoff-test-port.exe",
+      "linux": "bin/handoff-test-port",
+      "macos": "bin/handoff-test-port"
+    },
+    "args": ["--data", "assets"],
+    "options": {
+      "fullscreen": ["--fullscreen"],
+      "windowed": ["--windowed"]
+    }
+  }
+}

@@ -1,0 +1,5 @@
+#!/bin/sh
+# Test program for launchers: prints how it was started and exits.
+echo "handoff-test-port started with $# argument(s):"
+for a in "$@"; do printf '  [%s]\n' "$a"; done
+echo "working directory: $(pwd)"
